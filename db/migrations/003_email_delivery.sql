@@ -1,4 +1,3 @@
-
 ALTER TABLE outbox_events
     ADD COLUMN delivery_body JSONB,
     ADD COLUMN delivery_provider TEXT,

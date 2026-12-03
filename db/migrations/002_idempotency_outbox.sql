@@ -1,4 +1,3 @@
-
 CREATE TABLE idempotency_keys (
     user_id UUID NOT NULL REFERENCES users(id),
     operation TEXT NOT NULL,
