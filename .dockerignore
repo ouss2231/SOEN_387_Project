@@ -1,0 +1,10 @@
+# Only application build inputs enter the Docker context; private .env files are never copied into the image.
+**
+!Dockerfile
+!package.json
+!package-lock.json
+!tsconfig.json
+!src/
+!src/**
+!public/
+!public/**

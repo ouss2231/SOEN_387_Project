@@ -21,12 +21,12 @@ const values = parseEnv(contents);
 const defaults = {
   POSTGRES_PASSWORD: randomBytes(32).toString("hex"),
   JWT_SECRET: randomBytes(32).toString("hex"),
-  DEMO_LEARNER_EMAIL: "learner@roadbook.test",
-  DEMO_LEARNER_PASSWORD: randomBytes(16).toString("hex"),
-  DEMO_LEARNER_B_EMAIL: "learner-b@roadbook.test",
-  DEMO_LEARNER_B_PASSWORD: randomBytes(16).toString("hex"),
-  DEMO_ADMIN_EMAIL: "admin@roadbook.test",
-  DEMO_ADMIN_PASSWORD: randomBytes(16).toString("hex"),
+  INITIAL_LEARNER_EMAIL: "learner@roadbook.test",
+  INITIAL_LEARNER_PASSWORD: randomBytes(16).toString("hex"),
+  INITIAL_LEARNER_B_EMAIL: "learner-b@roadbook.test",
+  INITIAL_LEARNER_B_PASSWORD: randomBytes(16).toString("hex"),
+  INITIAL_ADMIN_EMAIL: "admin@roadbook.test",
+  INITIAL_ADMIN_PASSWORD: randomBytes(16).toString("hex"),
 };
 for (const [key, value] of Object.entries(defaults)) {
   if (values[key]) continue;

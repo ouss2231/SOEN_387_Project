@@ -1,4 +1,4 @@
-# Runs PostgreSQL with private configuration, persistent storage, and a database health check.
+# Runs PostgreSQL locally; the production profile adds the compiled API, worker, and separate mock service.
 
 name: roadbook
 
@@ -20,5 +20,104 @@ services:
       retries: 20
       start_period: 5s
 
+  api:
+    profiles: [production]
+    image: roadbook-app:local
+    build: .
+    init: true
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      PORT: 3000
+      POSTGRES_HOST: db
+      POSTGRES_PORT: 5432
+      POSTGRES_DB: ${POSTGRES_DB:-roadbook}
+      POSTGRES_USER: ${POSTGRES_USER:-roadbook}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Run npm run db:env}
+      JWT_SECRET: ${JWT_SECRET:-}
+    ports:
+      - "127.0.0.1:${PORT:-3000}:3000"
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/health/ready').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 5s
+      timeout: 4s
+      retries: 12
+      start_period: 5s
+    stop_grace_period: 15s
+
+  mock-email:
+    profiles: [production]
+    image: roadbook-app:local
+    command: [node, dist/scripts/mock-email.js]
+    init: true
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      MOCK_EMAIL_HOST: 0.0.0.0
+      MOCK_EMAIL_PORT: 4001
+      MOCK_EMAIL_MODE: ${MOCK_EMAIL_MODE:-success}
+    ports:
+      - "127.0.0.1:${MOCK_EMAIL_PORT:-4001}:4001"
+    volumes:
+      - mock_email_data:/app/tmp/mock-email
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:4001/health/live').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+      start_period: 3s
+
+  worker:
+    profiles: [production]
+    image: roadbook-app:local
+    command: [node, dist/worker.js]
+    init: true
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      POSTGRES_HOST: db
+      POSTGRES_PORT: 5432
+      POSTGRES_DB: ${POSTGRES_DB:-roadbook}
+      POSTGRES_USER: ${POSTGRES_USER:-roadbook}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Run npm run db:env}
+      JWT_SECRET: ${JWT_SECRET:-}
+      EMAIL_MOCK_URL: http://mock-email:4001
+      EMAIL_FROM: ${EMAIL_FROM:-RoadBook <notifications@roadbook.test>}
+      EMAIL_TIMEOUT_MS: ${EMAIL_TIMEOUT_MS:-5000}
+      EMAIL_LEASE_MS: ${EMAIL_LEASE_MS:-30000}
+      EMAIL_MAX_ATTEMPTS: ${EMAIL_MAX_ATTEMPTS:-5}
+      EMAIL_RETRY_BASE_MS: ${EMAIL_RETRY_BASE_MS:-5000}
+      EMAIL_RETRY_MAX_MS: ${EMAIL_RETRY_MAX_MS:-300000}
+      EMAIL_POLL_MS: ${EMAIL_POLL_MS:-1000}
+    depends_on:
+      db:
+        condition: service_healthy
+      mock-email:
+        condition: service_healthy
+    stop_grace_period: 15s
+
+  seed:
+    profiles: [setup]
+    image: roadbook-app:local
+    command: [node, dist/scripts/seed-accounts.js]
+    environment:
+      NODE_ENV: production
+      POSTGRES_HOST: db
+      POSTGRES_PORT: 5432
+      POSTGRES_DB: ${POSTGRES_DB:-roadbook}
+      POSTGRES_USER: ${POSTGRES_USER:-roadbook}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Run npm run db:env}
+      JWT_SECRET: ${JWT_SECRET:-}
+      INITIAL_ADMIN_EMAIL: ${INITIAL_ADMIN_EMAIL:-}
+      INITIAL_ADMIN_PASSWORD: ${INITIAL_ADMIN_PASSWORD:-}
+      INITIAL_LEARNER_EMAIL: ${INITIAL_LEARNER_EMAIL:-}
+      INITIAL_LEARNER_PASSWORD: ${INITIAL_LEARNER_PASSWORD:-}
+      INITIAL_LEARNER_B_EMAIL: ${INITIAL_LEARNER_B_EMAIL:-}
+      INITIAL_LEARNER_B_PASSWORD: ${INITIAL_LEARNER_B_PASSWORD:-}
+
 volumes:
   postgres_data:
+  mock_email_data:
