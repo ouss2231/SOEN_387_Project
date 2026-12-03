@@ -1,0 +1,13 @@
+
+node_modules/
+dist/
+coverage/
+tmp/
+.npm-cache/
+.vscode/
+output/
+.env
+.env.*
+!.env.example
+*.log
+.DS_Store

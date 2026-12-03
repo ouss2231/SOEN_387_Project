@@ -1,0 +1,47 @@
+{
+  "name": "roadbook",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Driving lesson booking service for SOEN 387",
+  "scripts": {
+    "dev": "tsx watch src/server.ts",
+    "typecheck": "tsc --noEmit",
+    "build": "tsc",
+    "start": "node dist/server.js",
+    "db:env": "node scripts/init-env.mjs",
+    "db:up": "docker compose up -d --wait db",
+    "db:migrate": "node scripts/db.mjs migrate",
+    "db:check": "node scripts/db.mjs check",
+    "db:stop": "docker compose stop db",
+    "db:reset": "node scripts/reset-db.mjs",
+    "test:slots": "npm run build && node --test tests/lesson-slots.test.cjs",
+    "test:auth": "npm run build && node --test tests/auth.test.cjs",
+    "test": "npm run build && node --test tests/*.test.cjs",
+    "db:seed": "tsx src/scripts/seed-demo.ts",
+    "demo:login": "node scripts/demo-login.mjs",
+    "demo:milestone": "tsx src/scripts/demo-milestone.ts",
+    "worker": "tsx src/worker.ts",
+    "worker:start": "node dist/worker.js",
+    "email:mock": "tsx src/scripts/mock-email.ts",
+    "email:status": "tsx src/scripts/email-status.ts",
+    "test:email": "npm run build && node --test tests/email-worker.test.cjs"
+  },
+  "dependencies": {
+    "express": "^5.1.0",
+    "pg": "^8.16.3",
+    "jsonwebtoken": "^9.0.2"
+  },
+  "devDependencies": {
+    "@types/express": "^5.0.1",
+    "@types/node": "^20.11.0",
+    "@types/pg": "^8.15.5",
+    "@types/jsonwebtoken": "^9.0.10",
+    "ajv": "^8.17.1",
+    "ajv-formats": "^3.0.1",
+    "tsx": "^4.21.0",
+    "typescript": "^5.9.3"
+  },
+  "engines": {
+    "node": ">=20.12"
+  }
+}
