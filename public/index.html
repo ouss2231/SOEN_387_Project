@@ -1,0 +1,57 @@
+<!doctype html>
+<!-- Defines the testing page's login, availability, booking, and administration forms. -->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>RoadBook</title>
+  <link rel="stylesheet" href="/style.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <main>
+    <header><p class="eyebrow">Driving lessons</p><h1>RoadBook</h1><p>Browse lessons, reserve a time, and manage your bookings.</p></header>
+    <p id="notice" role="status" aria-live="polite">Browse availability or sign in to continue.</p>
+    <section aria-labelledby="account-title">
+      <h2 id="account-title">Your account</h2>
+      <form id="login-form">
+        <label>Email <input name="email" type="email" autocomplete="username" required></label>
+        <label>Password <input name="password" type="password" autocomplete="current-password" required></label>
+        <button type="submit">Sign in</button>
+      </form>
+      <div id="session" hidden><p id="identity"></p><button id="logout" type="button">Sign out</button></div>
+    </section>
+    <section aria-labelledby="slots-title">
+      <h2 id="slots-title">Available lessons</h2>
+      <form id="filters">
+        <label>Starting date (UTC) <input name="date" type="date"></label>
+        <label>Instructor <select name="instructorId"><option value="">All instructors</option></select></label>
+        <button type="submit">Refresh lessons</button>
+      </form>
+      <ul id="slots" class="cards"></ul>
+    </section>
+    <section id="my-bookings" aria-labelledby="bookings-title" hidden>
+      <h2 id="bookings-title">My bookings</h2>
+      <button id="refresh-bookings" type="button">Refresh bookings</button>
+      <ul id="bookings" class="cards"></ul>
+    </section>
+    <section id="admin" aria-labelledby="admin-title" hidden>
+      <h2 id="admin-title">Manage availability</h2>
+      <h3>Create an instructor</h3>
+      <form id="instructor-form">
+        <label>Instructor name <input name="name" maxlength="120" required></label>
+        <button type="submit">Create instructor</button>
+      </form>
+      <h3>Publish a lesson</h3>
+      <form id="slot-form">
+        <label>Instructor ID <input name="instructorId" required></label>
+        <label>Starts (your local time) <input name="startsAt" type="datetime-local" required></label>
+        <label>Ends (your local time) <input name="endsAt" type="datetime-local" required></label>
+        <button type="submit">Publish lesson</button>
+      </form>
+    </section>
+    <section><h2>Last result</h2><pre id="result">No changes yet.</pre></section>
+    <footer><a href="/openapi.json">API contract</a> · Reloading this page signs you out.</footer>
+  </main>
+</body>
+</html>
