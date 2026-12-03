@@ -1,4 +1,4 @@
-// Runs the separate local email provider; accepted demo messages are saved under ignored tmp/ and never sent externally.
+// Runs the local email provider and saves accepted messages under ignored tmp/ without sending external email.
 
 import { loadEnvFile } from "node:process";
 import { resolve } from "node:path";

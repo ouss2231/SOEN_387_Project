@@ -1,4 +1,4 @@
-// Provides a separate mock email HTTP service with duplicate prevention and controllable failures for tests and demos.
+// Provides a separate mock email HTTP service with duplicate prevention and controllable failures for integration checks.
 
 import express from "express";
 import { randomUUID } from "node:crypto";

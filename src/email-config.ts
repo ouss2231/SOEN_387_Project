@@ -15,7 +15,7 @@ export function loadEmailConfig() {
       mockUrl.pathname !== "/" || mockUrl.search || mockUrl.hash) {
     throw new Error("EMAIL_MOCK_URL must be a local HTTP origin (localhost or the Compose mock-email service).");
   }
-  const from = process.env.EMAIL_FROM ?? "RoadBook <demo@roadbook.test>";
+  const from = process.env.EMAIL_FROM ?? "RoadBook <notifications@roadbook.test>";
   if (from.length > 320 || /[\r\n]/.test(from) || !/^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/.test(from) &&
       !/^[^<>]+ <[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+>$/.test(from)) {
     throw new Error("EMAIL_FROM must be a sender address, optionally with a display name.");
